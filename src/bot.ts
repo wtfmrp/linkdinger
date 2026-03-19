@@ -28,7 +28,7 @@ function isUserAllowed(userId: number): boolean {
 bot.use(async (ctx, next) => {
   const userId = ctx.from?.id;
   if (userId && !isUserAllowed(userId)) {
-    await ctx.reply("⛔ Sorry, you are not authorized to use this bot.");
+    await ctx.reply("Sorry, you are not authorized to use this bot.");
     return;
   }
   await next();
@@ -70,7 +70,7 @@ I help you save links to your Linkding instance.
  */
 bot.command("help", async (ctx) => {
   const helpMessage = `
-📚 *Linkdinger Help*
+*Linkdinger Help*
 
 *Saving Links:*
 Simply send me a URL and I'll save it to Linkding. The title and description will be automatically fetched from the webpage.
@@ -101,23 +101,23 @@ Any text that isn't a URL or hashtag becomes the note:
  * /status command - Check connection to Linkding
  */
 bot.command("status", async (ctx) => {
-  await ctx.reply("🔍 Checking connection to Linkding...");
+  await ctx.reply("Checking connection to Linkding...");
 
   try {
     const isConnected = await linkding.testConnection();
     if (isConnected) {
       await ctx.reply(
-        `✅ *Connected to Linkding*\n\nInstance: \`${config.linkding.url}\``,
+        `*Connected to Linkding*\n\nInstance: \`${config.linkding.url}\``,
         { parse_mode: "Markdown" },
       );
     } else {
       await ctx.reply(
-        "❌ Failed to connect to Linkding. Check your configuration.",
+        "Failed to connect to Linkding. Check your configuration.",
       );
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    await ctx.reply(`❌ Error: ${message}`);
+    await ctx.reply(`Error: ${message}`);
   }
 });
 
@@ -129,11 +129,11 @@ bot.command("recent", async (ctx) => {
     const response = await linkding.listBookmarks({ limit: 5 });
 
     if (response.results.length === 0) {
-      await ctx.reply("📚 No bookmarks found.");
+      await ctx.reply("No bookmarks found.");
       return;
     }
 
-    let message = "📚 *Recent Bookmarks:*\n\n";
+    let message = "*Recent Bookmarks:*\n\n";
     for (const bookmark of response.results) {
       const title = bookmark.title || bookmark.url;
       const tags =
@@ -149,7 +149,7 @@ bot.command("recent", async (ctx) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    await ctx.reply(`❌ Error fetching bookmarks: ${message}`);
+    await ctx.reply(`Error fetching bookmarks: ${message}`);
   }
 });
 
@@ -170,27 +170,27 @@ bot.command("search", async (ctx) => {
     const response = await linkding.listBookmarks({ q: query, limit: 10 });
 
     if (response.results.length === 0) {
-      await ctx.reply(`🔍 No bookmarks found for "${query}"`);
-      return;
+      await ctx.reply(`No bookmarks found for "${query}"`);
+        return;
     }
 
-    let message = `🔍 *Search results for "${escapeMarkdown(query)}":*\n\n`;
-    for (const bookmark of response.results) {
-      const title = bookmark.title || bookmark.url;
-      const tags =
-        bookmark.tag_names.length > 0
-          ? ` ${bookmark.tag_names.map((t) => `#${t}`).join(" ")}`
+    let message = `*Search results for "${escapeMarkdown(query)}":*\n\n`;
+      for (const bookmark of response.results) {
+          const title = bookmark.title || bookmark.url;
+          const tags =
+              bookmark.tag_names.length > 0
+              ? ` ${bookmark.tag_names.map((t) => `#${t}`).join(" ")}`
           : "";
-      message += `• [${escapeMarkdown(title)}](${bookmark.url})${tags}\n`;
-    }
+          message += `• [${escapeMarkdown(title)}](${bookmark.url})${tags}\n`;
+      }
 
-    await ctx.reply(message, {
+      await ctx.reply(message, {
       parse_mode: "Markdown",
       link_preview_options: { is_disabled: true },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    await ctx.reply(`❌ Error searching bookmarks: ${message}`);
+    await ctx.reply(`Error searching bookmarks: ${message}`);
   }
 });
 
@@ -202,17 +202,17 @@ bot.command("tags", async (ctx) => {
     const response = await linkding.listTags({ limit: 50 });
 
     if (response.results.length === 0) {
-      await ctx.reply("🏷️ No tags found.");
-      return;
+      await ctx.reply("🏷No tags found.");
+        return;
     }
 
     const tagsList = response.results.map((t) => `#${t.name}`).join("  ");
-    await ctx.reply(`🏷️ *Your Tags:*\n\n${tagsList}`, {
-      parse_mode: "Markdown",
+    await ctx.reply(`🏷*Your Tags:*\n\n${tagsList}`, {
+        parse_mode: "Markdown",
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    await ctx.reply(`❌ Error fetching tags: ${message}`);
+    await ctx.reply(`Error fetching tags: ${message}`);
   }
 });
 
@@ -225,7 +225,7 @@ bot.on("message:text", async (ctx) => {
 
   if (!urls || urls.length === 0) {
     await ctx.reply(
-      "🤔 I couldn't find any URLs in your message. Send me a link to save it!",
+      "I couldn't find any URLs in your message. Send me a link to save it!",
     );
     return;
   }
@@ -276,16 +276,16 @@ async function processUrl(
         });
 
         await ctx.reply(
-          `🔄 *Updated existing bookmark:*\n\n[${escapeMarkdown(checkResult.bookmark.title || url)}](${url})\n\nTags: ${newTags.map((t) => `#${t}`).join(" ") || "none"}`,
-          {
+          `*Updated existing bookmark:*\n\n[${escapeMarkdown(checkResult.bookmark.title || url)}](${url})\n\nTags: ${newTags.map((t) => `#${t}`).join(" ") || "none"}`,
+            {
             parse_mode: "Markdown",
             link_preview_options: { is_disabled: true },
           },
         );
       } else {
         await ctx.reply(
-          `ℹ️ *Already bookmarked:*\n\n[${escapeMarkdown(checkResult.bookmark.title || url)}](${url})\n\nTags: ${existingTags.map((t) => `#${t}`).join(" ") || "none"}`,
-          {
+          `ℹ*Already bookmarked:*\n\n[${escapeMarkdown(checkResult.bookmark.title || url)}](${url})\n\nTags: ${existingTags.map((t) => `#${t}`).join(" ") || "none"}`,
+            {
             parse_mode: "Markdown",
             link_preview_options: { is_disabled: true },
           },
@@ -308,12 +308,12 @@ async function processUrl(
         : "none";
 
     await ctx.reply(
-      `✅ *Saved!*\n\n[${escapeMarkdown(bookmark.title || url)}](${url})\n\nTags: ${tagDisplay}`,
-      { parse_mode: "Markdown", link_preview_options: { is_disabled: true } },
+      `*Saved!*\n\n[${escapeMarkdown(bookmark.title || url)}](${url})\n\nTags: ${tagDisplay}`,
+        { parse_mode: "Markdown", link_preview_options: { is_disabled: true } },
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    await ctx.reply(`❌ Failed to save ${url}\n\nError: ${message}`);
+    await ctx.reply(`Failed to save ${url}\n\nError: ${message}`);
   }
 }
 

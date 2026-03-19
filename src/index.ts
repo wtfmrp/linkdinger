@@ -16,7 +16,7 @@ async function main() {
   const isConnected = await linkding.testConnection();
   if (!isConnected) {
     console.error(
-      "❌ Failed to connect to Linkding. Check your configuration.",
+      "Failed to connect to Linkding. Check your configuration.",
     );
     process.exit(1);
   }
